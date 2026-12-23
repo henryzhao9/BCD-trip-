@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b23"><title>Joshua Tree × Phoenix | Google Maps Road Trip</title>
+<style>
+:root{--bg:#0d171d;--panel:#14232b;--panel2:#1a2c35;--ink:#f4f7f8;--muted:#9fb0b8;--line:#2a404a;--gold:#e7b96a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{padding:23px clamp(18px,4vw,50px);background:linear-gradient(120deg,#172b35,#101b23);border-bottom:1px solid var(--line)}
+.kicker{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}h1{font-size:clamp(25px,4vw,40px);margin:8px 0}.sub{font-size:13px;color:var(--muted)}
+main{display:grid;grid-template-columns:350px 1fr;min-height:calc(100vh - 115px)}
+aside{padding:18px;background:var(--panel);border-right:1px solid var(--line);max-height:calc(100vh - 115px);overflow:auto}
+#map{height:calc(100vh - 115px);min-height:620px;background:#dfe5e8}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+button{font:inherit;cursor:pointer}.tab{padding:10px 6px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px}.tab.active{background:var(--gold);color:#17212a;font-weight:700;border-color:var(--gold)}
+h2{font-size:16px;margin:8px 0 5px}.desc{font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px}
+.stop{display:flex;gap:10px;padding:10px 7px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}.stop:hover{background:#20343e}.num{height:27px;width:27px;flex:0 0 27px;border-radius:50%;display:grid;place-items:center;background:#31536a;color:#fff;font-size:12px;font-weight:700}.stop b{font-size:13px}.stop small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.action{display:block;text-align:center;padding:12px;margin-top:15px;border-radius:10px;background:var(--gold);color:#17212a;text-decoration:none;font-weight:750;font-size:13px}
+.secondary{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);background:transparent;color:#e4edf0;border-radius:9px}
+.note{margin-top:14px;padding:11px;border-radius:9px;border:1px solid #6a5733;background:#302a1d;color:#e7d6ae;font-size:11px;line-height:1.6}
+.status{font-size:11px;color:var(--muted);margin-top:10px}
+.gm-number{background:#1769aa;color:white;border:2px solid white;border-radius:50%;width:31px;height:31px;display:grid;place-items:center;font-weight:700;font-size:12px;box-shadow:0 2px 7px #0006}
+@media(max-width:820px){main{display:flex;flex-direction:column}#map{order:1;height:55vh;min-height:400px}aside{order:2;max-height:none;border:0}}
+</style>
+</head>
+<body>
+<header><div class="kicker">ROAD TRIP · CALIFORNIA → ARIZONA</div><h1>Joshua Tree <span style="color:#e7b96a">×</span> Phoenix</h1><div class="sub">3天2晚 · Google Maps 互动地图 · Yorba Linda 出发并返回</div></header>
+<main><aside>
+<div class="tabs"><button class="tab active" data-day="1">DAY 1</button><button class="tab" data-day="2">DAY 2</button><button class="tab" data-day="3">DAY 3</button></div>
+<div id="itinerary"></div>
+<a class="action" id="navlink" target="_blank" rel="noopener">打开当天 Google Maps 导航 ↗</a>
+<button class="secondary" id="all">显示全部景点</button>
+<div class="note"><b>普通车辆道路提醒</b><br>景点标记是位置参考，不代表地图连线是实际行驶路线。Joshua Tree 园内只走当天开放的铺装道路和指定停车区；不要驶入沙地、未铺装道路或标有 4WD / High Clearance 的道路。以 NPS 当天公告和现场标志为准。</div>
+<div class="status" id="status">正在加载 Google Maps…</div>
+</aside><div id="map"></div></main>
+<script>
+const places=[{"id": 1, "day": 1, "name": "Yorba Linda 出发", "lat": 33.8886, "lng": -117.8131, "type": "出发点", "desc": "从 Yorba Linda 出发。"}, {"id": 2, "day": 1, "name": "Joshua Tree Visitor Center", "lat": 34.134, "lng": -116.3131, "type": "游客中心", "desc": "先查看国家公园当天道路、步道和停车情况。"}, {"id": 3, "day": 1, "name": "Hidden Valley Nature Trail", "lat": 34.018, "lng": -116.166, "type": "步道", "desc": "经典岩石地貌和 Joshua trees。请使用指定停车区域。"}, {"id": 4, "day": 1, "name": "Barker Dam", "lat": 34.0288, "lng": -116.144, "type": "步道", "desc": "沙漠步道景点；以当天开放情况为准。"}, {"id": 5, "day": 1, "name": "Skull Rock", "lat": 33.9975, "lng": -116.06, "type": "拍照点", "desc": "著名岩石地标；只在指定停车区域停车。"}, {"id": 6, "day": 1, "name": "Keys View", "lat": 33.9244, "lng": -116.187, "type": "观景点", "desc": "观景点；确认园区道路开放后前往。"}, {"id": 7, "day": 1, "name": "Yucca Valley 住宿", "lat": 34.1142, "lng": -116.4322, "type": "住宿区域", "desc": "第一晚住宿区域。请将实际酒店地址替换为导航目的地。"}, {"id": 8, "day": 2, "name": "Quartzsite 休息", "lat": 33.6639, "lng": -114.2299, "type": "休息点", "desc": "休息、加油、补充饮用水和食物。"}, {"id": 9, "day": 2, "name": "Papago Park / Hole-in-the-Rock", "lat": 33.4573, "lng": -111.949, "type": "自然景点", "desc": "Phoenix 红色岩石地貌和短步道；留意停车和公园关闭时间。"}, {"id": 10, "day": 2, "name": "Phoenix 住宿", "lat": 33.4484, "lng": -112.074, "type": "住宿区域", "desc": "第二晚住宿区域。请将实际酒店地址替换为导航目的地。"}, {"id": 11, "day": 3, "name": "Desert Botanical Garden", "lat": 33.461, "lng": -111.944, "type": "植物园", "desc": "提前确认营业时间、票价和入场时段。"}, {"id": 12, "day": 3, "name": "Old Town Scottsdale", "lat": 33.4942, "lng": -111.9261, "type": "街区", "desc": "适合散步、吃饭和逛店。"}, {"id": 13, "day": 3, "name": "Yorba Linda 返回", "lat": 33.8886, "lng": -117.8131, "type": "终点", "desc": "结束三天自驾行程。"}];
+const links={"1": "https://www.google.com/maps/dir/?api=1&origin=Yorba+Linda%2C+CA&destination=Yucca+Valley%2C+CA&travelmode=driving&waypoints=Joshua+Tree+Visitor+Center%2C+CA%7CHidden+Valley+Nature+Trail%2C+Joshua+Tree+National+Park%7CBarker+Dam%2C+Joshua+Tree+National+Park%7CSkull+Rock%2C+Joshua+Tree+National+Park%7CKeys+View%2C+Joshua+Tree+National+Park", "2": "https://www.google.com/maps/dir/?api=1&origin=Yucca+Valley%2C+CA&destination=Phoenix%2C+AZ&travelmode=driving&waypoints=Quartzsite%2C+AZ%7CPapago+Park%2C+Phoenix%2C+AZ", "3": "https://www.google.com/maps/dir/?api=1&origin=Phoenix%2C+AZ&destination=Yorba+Linda%2C+CA&travelmode=driving&waypoints=Desert+Botanical+Garden%2C+Phoenix%2C+AZ%7COld+Town+Scottsdale%2C+AZ"};
+const dayInfo={1:["Day 1 · Joshua Tree National Park","Yorba Linda → Joshua Tree → Yucca Valley 住宿"],2:["Day 2 · 前往 Phoenix","Yucca Valley → Quartzsite → Papago Park → Phoenix 住宿"],3:["Day 3 · Phoenix 回程","Desert Botanical Garden → Old Town Scottsdale → Yorba Linda"]};
+let map,markers=[],infoWindow;
+function initMap(){
+ map=new google.maps.Map(document.getElementById("map"),{
+  center:{lat:33.8,lng:-114.4},zoom:7,mapTypeControl:true,streetViewControl:true,
+  fullscreenControl:true,zoomControl:true,mapTypeId:"roadmap"
+ });
+ infoWindow=new google.maps.InfoWindow();
+ places.forEach(p=>{
+  const marker=new google.maps.Marker({position:{lat:p.lat,lng:p.lng},map,title:p.name,label:{text:String(p.id),color:"#fff",fontWeight:"700"},icon:{path:google.maps.SymbolPath.CIRCLE,scale:15,fillColor:"#1769aa",fillOpacity:1,strokeColor:"#fff",strokeWeight:2}});
+  marker.addListener("click",()=>openPlace(p,marker));markers.push(marker);
+ });
+ showDay(1);
+ document.getElementById("status").textContent="Google Maps 已加载 · 点击编号查看景点";
+}
+function openPlace(p,m){
+ infoWindow.setContent(`<div style="color:#17212a;max-width:230px"><b>${p.id}. ${p.name}</b><br><small>${p.type}</small><p>${p.desc}</p></div>`);
+ infoWindow.open({anchor:m,map});
+}
+function showDay(day){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",Number(b.dataset.day)===day));
+ const [title,desc]=dayInfo[day];let box=document.getElementById("itinerary");
+ box.innerHTML=`<h2>${title}</h2><div class="desc">${desc}</div>`;
+ places.filter(p=>p.day===day).forEach(p=>{
+  const el=document.createElement("div");el.className="stop";el.innerHTML=`<span class="num">${p.id}</span><div><b>${p.name}</b><small>${p.type} · ${p.desc}</small></div>`;
+  el.addEventListener("click",()=>{map.setCenter({lat:p.lat,lng:p.lng});map.setZoom(13);openPlace(p,markers[p.id-1]);});box.appendChild(el);
+ });
+ document.getElementById("navlink").href=links[String(day)];
+ const ps=places.filter(p=>p.day===day);const b=new google.maps.LatLngBounds();ps.forEach(p=>b.extend({lat:p.lat,lng:p.lng}));map.fitBounds(b);
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showDay(Number(b.dataset.day))));
+document.getElementById("all").addEventListener("click",()=>{const b=new google.maps.LatLngBounds();places.forEach(p=>b.extend({lat:p.lat,lng:p.lng}));map.fitBounds(b);document.getElementById("itinerary").innerHTML="<h2>全部景点</h2><div class='desc'>点击地图编号或景点列表查看详情。</div>"+places.map(p=>`<div class="stop" data-id="${p.id}"><span class="num">${p.id}</span><div><b>${p.name}</b><small>Day ${p.day} · ${p.type}</small></div></div>`).join("");document.querySelectorAll("[data-id]").forEach(el=>el.addEventListener("click",()=>{const p=places.find(x=>x.id===Number(el.dataset.id));map.setCenter({lat:p.lat,lng:p.lng});map.setZoom(13);openPlace(p,markers[p.id-1]);}));});
+window.initMap=initMap;
+</script>
+<!-- Replace YOUR_RESTRICTED_API_KEY with a newly created key. Do not reuse the key previously pasted into chat. -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_RESTRICTED_API_KEY&callback=initMap"></script>
+</body></html>
